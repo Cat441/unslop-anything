@@ -20,8 +20,8 @@ function withDir(fn) {
   }
 }
 
-const runHook = (payload, args = []) =>
-  spawnSync(process.execPath, [hookPath, ...args], { input: typeof payload === "string" ? payload : JSON.stringify(payload), encoding: "utf8" });
+const runHook = (payload, args = [], opts = {}) =>
+  spawnSync(process.execPath, [hookPath, ...args], { input: typeof payload === "string" ? payload : JSON.stringify(payload), encoding: "utf8", ...opts });
 
 const cli = (args, { cwd, home }) =>
   spawnSync(process.execPath, [cliPath, ...args], { cwd, encoding: "utf8", env: { ...process.env, HOME: home, USERPROFILE: home } });
@@ -61,6 +61,27 @@ test("the hook stays quiet outside such a project unless told --always, and on c
       const out = runHook(bad, ["--always"]);
       assert.strictEqual(out.status, 0);
       assert.strictEqual(out.stdout, "");
+    }
+
+    fs.mkdirSync(path.join(root, "__tests__"));
+    const story = path.join(root, "Card.stories.tsx");
+    const testInDir = path.join(root, "__tests__", "Card.tsx");
+    fs.writeFileSync(story, SLOP);
+    fs.writeFileSync(testInDir, SLOP);
+    for (const f of [story, testInDir]) {
+      for (const args of [[], ["--always"]]) {
+        const out = runHook({ tool_input: { file_path: f } }, args, { cwd: root });
+        assert.strictEqual(out.status, 0, `${f} ${args}`);
+        assert.strictEqual(out.stdout, "", `${f} ${args}`);
+      }
+    }
+    fs.mkdirSync(path.join(root, ".unslop-anything"));
+    for (const f of [story, testInDir]) {
+      for (const args of [[], ["--always"]]) {
+        const out = runHook({ tool_input: { file_path: f } }, args, { cwd: root });
+        assert.strictEqual(out.status, 0, `${f} ${args}`);
+        assert.strictEqual(out.stdout, "", `${f} ${args}`);
+      }
     }
   });
 });
@@ -128,6 +149,20 @@ test("hook refuses without the installed skill, with unreadable settings, and wi
     const broken = cli(["hook"], { cwd: home, home });
     assert.strictEqual(broken.status, 1);
     assert.strictEqual(fs.readFileSync(settingsPath, "utf8"), "{ not json");
+
+    const wrongShapes = [
+      ['{ "hooks": [] }', /hooks in .*settings\.json is not an object, so the file was left alone\.\n$/],
+      ['{ "hooks": null }', /hooks in .*settings\.json is not an object/],
+      ['{ "hooks": { "PostToolUse": { "matcher": "Write" } } }', /hooks\.PostToolUse in .*settings\.json is not a list, so the file was left alone\.\n$/],
+      ['{ "hooks": { "PostToolUse": null } }', /hooks\.PostToolUse in .*settings\.json is not a list/],
+    ];
+    for (const [text, message] of wrongShapes) {
+      fs.writeFileSync(settingsPath, text);
+      const wrong = cli(["hook"], { cwd: home, home });
+      assert.strictEqual(wrong.status, 1);
+      assert.match(wrong.stderr, message);
+      assert.strictEqual(fs.readFileSync(settingsPath, "utf8"), text);
+    }
 
     assert.strictEqual(cli(["hook", "--global"], { cwd: home, home }).status, 1);
   });

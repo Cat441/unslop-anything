@@ -171,7 +171,7 @@ function main(argv) {
   const fileAt = args.indexOf("--file");
   if (fileAt !== -1) {
     if (!args[fileAt + 1] || args[fileAt + 1].startsWith("--")) {
-      console.error(usage);
+      console.error(`Missing value for --file. Pass the path of the wiring record.\n\n${usage}`);
       return 1;
     }
     recordFile = args[fileAt + 1];
@@ -211,6 +211,11 @@ function main(argv) {
     } else {
       console.error(`Could not read the wiring record at ${recordFile}. ${error.message}`);
     }
+    return 1;
+  }
+  const validTargets = record?.targets === undefined || (Array.isArray(record.targets) && record.targets.every((t) => typeof t === "string"));
+  if (!record || typeof record !== "object" || Array.isArray(record) || record.version !== 1 || !Array.isArray(record.items) || !validTargets) {
+    console.error(`${recordFile} is not a wiring record, so nothing was checked. Restore it from git or record again before the first edit.`);
     return 1;
   }
   let items;
