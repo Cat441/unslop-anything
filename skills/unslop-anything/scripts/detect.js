@@ -8137,8 +8137,8 @@ const rules = [
         js: /(?<![\w-])(?:[\w-]+:)*font-black(?![\w-])|\bfontWeight\s*:\s*(?:["'`]900["'`]|900\b|["'`]black["'`])/,
         web: /(?<![\w-])(?:[\w-]+:)*font-black(?![\w-])|\bfont-weight\s*:\s*(?:900|950|black)\b|\bfontWeight\s*:\s*(?:["'`]900["'`]|900\b)/,
         css: /\bfont-weight\s*:\s*(?:900|950|black)\b|@apply\b[^;}\n]*\bfont-black\b/,
-        swift: /\.fontWeight\(\s*\.black\s*\)|\bweight:\s*\.black\b|\bFont\.Weight\.black\b/,
-        kotlin: /\bFontWeight\.Black\b/,
+        swift: /\.fontWeight\(\s*\.black\s*\)|\.weight\(\s*\.black\s*\)|\bweight:\s*\.black\b|\b(?:UI)?Font\.Weight\.black\b/,
+        kotlin: /\bFontWeight\.(?:Black|W900)\b/,
         dart: /\bFontWeight\.w900\b/,
         xml: /\bandroid:textFontWeight\s*=\s*["']900["']/,
       };

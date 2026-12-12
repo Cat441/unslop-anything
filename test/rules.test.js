@@ -670,6 +670,19 @@ test("heavy-weight flags the first black weight in a file, on every stack", () =
   ]) assert.ok(!flags("heavy-weight", src, file), src);
 });
 
+test("heavy-weight flags SwiftUI .weight(.black), UIKit UIFont.Weight.black, and Compose FontWeight.W900 (issue #1312)", () => {
+  for (const [src, file] of [
+    ['Text("Orders").font(.largeTitle.weight(.black))', "Orders.swift"],
+    ["label.font = .systemFont(ofSize: 34, weight: UIFont.Weight.black)", "Orders.swift"],
+    ['Text("Orders", fontWeight = FontWeight.W900)', "Orders.kt"],
+  ]) assert.ok(flags("heavy-weight", src, file), src);
+  for (const [src, file] of [
+    ['Text("Orders").font(.title.weight(.bold))', "Orders.swift"],
+    ['Text("Orders").font(.title.weight(.heavy))', "Orders.swift"],
+    ['Text("Orders", fontWeight = FontWeight.W800)', "Orders.kt"],
+  ]) assert.ok(!flags("heavy-weight", src, file), src);
+});
+
 test("off-grid-spacing flags odd arbitrary pixel spacing once per file", () => {
   assert.deepStrictEqual(linesFor("off-grid-spacing", '<div className="mt-[13px]">a</div>\n<div className="gap-[7px]">b</div>\n', "Card.tsx"), [1]);
   assert.ok(flags("off-grid-spacing", '<div class="md:px-[15px]">a</div>', "card.html"));
