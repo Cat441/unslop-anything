@@ -614,6 +614,23 @@ test("staccato-slogan flags one-word sentences in a row and leaves real sentence
   }
 });
 
+test("staccato-slogan catches a slogan split by inline tags (issue #1314)", () => {
+  for (const src of [
+    '<h1>Plan. Track. <span className="text-primary">Ship.</span></h1>',
+    "<h1>Plan.<br />Track.<br />Ship.</h1>",
+    "<h1><span>Plan.</span> <span>Track.</span> <span>Ship.</span></h1>",
+    "<h1>Plan. <em>Track.</em> <strong>Ship.</strong></h1>",
+  ]) {
+    assert.deepStrictEqual(linesFor("staccato-slogan", src, "Hero.tsx"), [1], src);
+  }
+  for (const src of [
+    '<h1>Build faster. <span className="text-primary">Ship smarter.</span></h1>',
+    "<h1><span>Plan.</span> <span>Track.</span></h1>",
+  ]) {
+    assert.ok(!flags("staccato-slogan", src, "Hero.tsx"), src);
+  }
+});
+
 test("static-badge flags a New, Beta or Hot badge that renders whatever the state", () => {
   for (const [src, file] of [
     ['<a href="/changelog">Changelog <Badge>New</Badge></a>', "Nav.tsx"],
