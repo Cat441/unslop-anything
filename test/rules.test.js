@@ -700,6 +700,20 @@ test("count-up flags numbers that tick up from zero on load, not live changes", 
   ]) assert.ok(!flags("count-up", src, "Stats.tsx"), src);
 });
 
+test("count-up skips useCountUp with preserveValue or non-zero start and new CountUp with non-zero startVal (issue #1313)", () => {
+  for (const src of [
+    "useCountUp({ ref, end: 1234 });",
+    "useCountUp({ ref, start: 0, end: 1234 });",
+    'new CountUp("users", 5000).start();',
+    "new CountUp(el, total, { startVal: 0 }).start();",
+  ]) assert.ok(flags("count-up", src, "Stats.tsx"), src);
+  for (const src of [
+    "useCountUp({ ref, start: previous, end: total });",
+    "useCountUp({ ref, end: total, preserveValue: true });",
+    "const counter = new CountUp(el, total, { startVal: previous });",
+  ]) assert.ok(!flags("count-up", src, "Stats.tsx"), src);
+});
+
 test("template-punctuation reads an arrow icon component after a link or button label", () => {
   for (const src of [
     '<a href="/docs">Read the docs <ArrowRight className="ml-2 h-4 w-4" /></a>',
