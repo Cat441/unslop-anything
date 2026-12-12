@@ -286,6 +286,8 @@ const hostile = [
   ["emoji-icon", "js", "<span" + repeat(" a", 300000)],
   ["staccato-slogan", "js", "<h1>Plan." + repeat("<b>  ", 300000) + "<div>Track.</div></h1>"],
   ["staccato-slogan", "js", repeat("<h1>Plan.<b>  <b> ", 300000)],
+  ["count-up", "js", repeat("useCountUp(", 300000)],
+  ["count-up", "js", repeat("new CountUp(", 300000)],
 ];
 for (const [ruleId, stack, source] of hostile) {
   test(`${ruleId} (${stack}) stays fast on hostile input of ${source.length} characters`, () => {
