@@ -113,7 +113,12 @@ test("record --check without a record, an unknown option, and a missing target a
     assert.match(none.stderr, /No wiring record/);
     assert.strictEqual(run(root, ["--nope"]).status, 1);
     assert.strictEqual(run(root, ["missing-folder"]).status, 1);
-    assert.strictEqual(run(root, ["--file"]).status, 1);
+    const noFile = run(root, ["--file"]);
+    assert.strictEqual(noFile.status, 1);
+    assert.match(noFile.stderr, /^Missing value for --file\. Pass the path of the wiring record\./);
+    const flagAsFile = run(root, ["--check", "--file", "--json"]);
+    assert.strictEqual(flagAsFile.status, 1);
+    assert.match(flagAsFile.stderr, /^Missing value for --file\. Pass the path of the wiring record\./);
   });
 });
 
@@ -128,6 +133,19 @@ test("record --check reports invalid JSON without replacing it (issue #1278)", (
     assert.match(result.stderr, /Fix it or restore it/);
     assert.strictEqual(fs.readFileSync(path.join(root, file), "utf8"), invalid);
   });
+});
+
+test("record --check rejects wrong JSON shapes without replacing the file (issue #1307)", () => {
+  const file = ".unslop-anything/wiring.json";
+  for (const content of ["[]", "null", '{"version": 1, "items": {}}']) {
+    withProject({ [file]: content }, (root) => {
+      const result = run(root, ["--check"]);
+      assert.strictEqual(result.status, 1, content);
+      assert.strictEqual(result.stdout, "", content);
+      assert.match(result.stderr, /is not a wiring record, so nothing was checked/, content);
+      assert.strictEqual(fs.readFileSync(path.join(root, file), "utf8"), content, content);
+    });
+  }
 });
 
 test("record runs from the CLI and honours --file", () => {
