@@ -189,6 +189,15 @@ function copySkill(base) {
   if (overlapsSkill(dest)) {
     throw new Error(`${dest} is where the skill is installed from, so there is nothing to install.`);
   }
+  const existingSkillMd = path.join(base, "SKILL.md");
+  try {
+    const head = fs.readFileSync(existingSkillMd, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (head && /^name:\s*unslop-anything\s*$/m.test(head[1])) {
+      throw new Error(`${base} is the skill folder itself. Pass the folder that holds it: ${path.dirname(base)}`);
+    }
+  } catch (e) {
+    if (e.message.includes("is the skill folder itself")) throw e;
+  }
   let found = null;
   try {
     found = fs.lstatSync(dest);
