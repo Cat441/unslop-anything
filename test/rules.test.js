@@ -284,6 +284,8 @@ const hostile = [
   ["static-badge", "js", "<Chip" + repeat(" a", 300000)],
   ["emoji-icon", "js", repeat("aa <span> ", 300000) + "\u26a1</span>"],
   ["emoji-icon", "js", "<span" + repeat(" a", 300000)],
+  ["staccato-slogan", "js", "<h1>Plan." + repeat("<b>  ", 300000) + "<div>Track.</div></h1>"],
+  ["staccato-slogan", "js", repeat("<h1>Plan.<b>  <b> ", 300000)],
 ];
 for (const [ruleId, stack, source] of hostile) {
   test(`${ruleId} (${stack}) stays fast on hostile input of ${source.length} characters`, () => {

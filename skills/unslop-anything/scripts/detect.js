@@ -8072,7 +8072,7 @@ const rules = [
     fix: "Say what the product does for the user in one plain sentence, or let the product name and a screenshot carry it.",
     find({ code, stack }) {
       const slogan = /^(?:\p{Lu}[\p{Ll}'’-]+[.!]\s+){2,4}\p{Lu}[\p{Ll}'’-]+[.!]$/u;
-      const inlineGap = /^(?:\s*<\/?(?:span|em|strong|b|i|mark|br)(?=[\s/>])[^>]*>\s*)+$/i;
+      const inlineGap = /^\s*(?:<\/?(?:span|em|strong|b|i|mark|br)(?=[\s/>])[^<>]*>\s*)+$/i;
       const hits = [];
       const markupRuns = [];
       for (const run of uiTextRuns(code, stack)) {
